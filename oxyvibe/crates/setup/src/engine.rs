@@ -16,63 +16,108 @@ fn install_dir() -> PathBuf {
     crate::app::program_dir().join("engine")
 }
 
-/// The Windows Audio service. Stopping it interrupts the sound for a moment.
-struct Audio(SC_HANDLE, SC_HANDLE);
-impl Audio {
-    fn open() -> Res<Self> {
-        unsafe {
-            let m = ctx("service manager", OpenSCManagerW(None, None, SC_MANAGER_CONNECT))?;
-            let rights = SERVICE_START | SERVICE_STOP | SERVICE_QUERY_STATUS;
-            OpenServiceW(m, w!("Audiosrv"), rights).map(|s| Self(m, s)).map_err(|e| {
-                let _ = CloseServiceHandle(m);
-                format!("Windows Audio: {e}")
-            })
-        }
-    }
-    fn wait(&self, want: SERVICE_STATUS_CURRENT_STATE) -> Res<()> {
-        let end = Instant::now() + Duration::from_secs(20);
-        let mut st = SERVICE_STATUS::default();
-        while Instant::now() < end {
-            ctx("Windows Audio", unsafe { QueryServiceStatus(self.1, &mut st) })?;
-            if st.dwCurrentState == want {
-                return Ok(());
-            }
-            std::thread::sleep(Duration::from_millis(100));
-        }
-        Err("Windows Audio did not answer in time".into())
-    }
-    fn stop(&self) -> Res<()> {
-        let mut st = SERVICE_STATUS::default();
-        match unsafe { ControlService(self.1, SERVICE_CONTROL_STOP, &mut st) } {
-            Err(e) if e.code() != ERROR_SERVICE_NOT_ACTIVE.to_hresult() => {
-                Err(format!("stopping Windows Audio: {e}"))
-            }
-            _ => self.wait(SERVICE_STOPPED),
-        }
-    }
-    fn start(&self) -> Res<()> {
-        match unsafe { StartServiceW(self.1, None) } {
-            Err(e) if e.code() != ERROR_SERVICE_ALREADY_RUNNING.to_hresult() => {
-                Err(format!("starting Windows Audio: {e}"))
-            }
-            _ => self.wait(SERVICE_RUNNING),
-        }
-    }
-}
-impl Drop for Audio {
+struct Service(SC_HANDLE);
+impl Drop for Service {
     fn drop(&mut self) {
         unsafe {
-            let _ = CloseServiceHandle(self.1);
             let _ = CloseServiceHandle(self.0);
         }
     }
 }
 
+impl Service {
+    fn open(manager: &Service, name: &str, rights: u32) -> Res<Self> {
+        ctx(name, unsafe { OpenServiceW(manager.0, &HSTRING::from(name), rights) }).map(Self)
+    }
+    fn wait(&self, want: SERVICE_STATUS_CURRENT_STATE) -> Res<()> {
+        let end = Instant::now() + Duration::from_secs(20);
+        let mut st = SERVICE_STATUS::default();
+        while Instant::now() < end {
+            ctx("service state", unsafe { QueryServiceStatus(self.0, &mut st) })?;
+            if st.dwCurrentState == want {
+                return Ok(());
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        Err("no answer in time".into())
+    }
+    fn stop(&self) -> Res<()> {
+        let mut st = SERVICE_STATUS::default();
+        match unsafe { ControlService(self.0, SERVICE_CONTROL_STOP, &mut st) } {
+            Err(e) if e.code() != ERROR_SERVICE_NOT_ACTIVE.to_hresult() => Err(e.to_string()),
+            _ => self.wait(SERVICE_STOPPED),
+        }
+    }
+    fn start(&self) -> Res<()> {
+        match unsafe { StartServiceW(self.0, None) } {
+            Err(e) if e.code() != ERROR_SERVICE_ALREADY_RUNNING.to_hresult() => Err(e.to_string()),
+            _ => self.wait(SERVICE_RUNNING),
+        }
+    }
+    /// Running services that need this one, in the order in which to stop them.
+    fn users(&self) -> Res<Vec<String>> {
+        let (mut bytes, mut count) = (0, 0);
+        unsafe {
+            // Fails on purpose when there are some: it only tells the size.
+            let _ = EnumDependentServicesW(self.0, SERVICE_ACTIVE, None, 0, &mut bytes, &mut count);
+            if bytes == 0 {
+                return Ok(vec![]);
+            }
+            let room = bytes as usize / size_of::<ENUM_SERVICE_STATUSW>() + 1;
+            let mut list = vec![ENUM_SERVICE_STATUSW::default(); room];
+            let size = (room * size_of::<ENUM_SERVICE_STATUSW>()) as u32;
+            ctx("services using the sound", EnumDependentServicesW(self.0, SERVICE_ACTIVE, Some(list.as_mut_ptr()), size, &mut bytes, &mut count))?;
+            Ok(list[..count as usize].iter().filter_map(|s| s.lpServiceName.to_string().ok()).collect())
+        }
+    }
+}
+
+const AUDIO: &str = "Audiosrv";
+
+fn manager() -> Res<Service> {
+    ctx("service manager", unsafe { OpenSCManagerW(None, None, SC_MANAGER_CONNECT) }).map(Service)
+}
+
+/// Stops Windows Audio, and before it the services that use it: those of sound
+/// card makers do. `stopped` receives them, to start them again.
+fn stop_audio(manager: &Service, stopped: &mut Vec<String>) -> Res<()> {
+    let audio = Service::open(manager, AUDIO, SERVICE_STOP | SERVICE_QUERY_STATUS | SERVICE_ENUMERATE_DEPENDENTS)?;
+    let mut last = Ok(());
+    // One of them may come back in between.
+    for _ in 0..3 {
+        for name in audio.users()? {
+            let user = Service::open(manager, &name, SERVICE_STOP | SERVICE_QUERY_STATUS)?;
+            if !stopped.contains(&name) {
+                stopped.push(name.clone());
+            }
+            ctx(&format!("stopping {name}"), user.stop())?;
+        }
+        last = ctx("stopping Windows Audio", audio.stop());
+        if last.is_ok() {
+            break;
+        }
+    }
+    last
+}
+
+fn start_audio(manager: &Service, stopped: &[String]) -> Res<()> {
+    let start = |name: &str| Service::open(manager, name, SERVICE_START | SERVICE_QUERY_STATUS).and_then(|s| s.start());
+    ctx("starting Windows Audio", start(AUDIO))?;
+    for name in stopped.iter().rev() {
+        // The sound works without them: noted, but not a failure.
+        if let Err(e) = start(name) {
+            crate::note(&format!("starting {name}: {e}"));
+        }
+    }
+    Ok(())
+}
+
 /// Runs `work` while the sound is stopped, and always starts it again.
 fn while_stopped(work: impl FnOnce() -> Res<()>) -> Res<()> {
-    let audio = Audio::open()?;
-    let result = audio.stop().and_then(|_| work());
-    let restarted = audio.start();
+    let manager = manager()?;
+    let mut stopped = vec![];
+    let result = stop_audio(&manager, &mut stopped).and_then(|_| work());
+    let restarted = start_audio(&manager, &stopped);
     result.and(restarted)
 }
 
@@ -138,8 +183,8 @@ pub fn activate(devices: &[String], source: &[u8]) -> Res<()> {
         for d in new {
             let _ = registry::deactivate(&root, d);
         }
-        if let Ok(a) = Audio::open() {
-            let _ = a.start();
+        if let Ok(m) = manager() {
+            let _ = start_audio(&m, &[]);
         }
     }
     result
@@ -176,5 +221,25 @@ pub fn uninstall() -> Res<()> {
         }
     }
     let _ = std::fs::remove_dir(&data);
+    let _ = std::fs::remove_file(crate::log_file());
+    let _ = data.parent().map(std::fs::remove_dir);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Reads only: nothing is stopped.
+    #[test]
+    fn finds_the_services_that_use_the_sound() {
+        let m = manager().unwrap();
+        let read = SERVICE_QUERY_STATUS | SERVICE_ENUMERATE_DEPENDENTS;
+        // Windows Audio itself always depends on this one.
+        let users = Service::open(&m, "AudioEndpointBuilder", read).unwrap().users().unwrap();
+        assert!(users.iter().any(|u| u.eq_ignore_ascii_case(AUDIO)), "{users:?}");
+        let audio = Service::open(&m, AUDIO, read).unwrap().users().unwrap();
+        println!("using the sound: {audio:?}");
+        assert!(!audio.iter().any(|u| u.eq_ignore_ascii_case(AUDIO)));
+    }
 }

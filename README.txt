@@ -7,7 +7,7 @@ OxyVibe règle le son de ton PC : basses, médiums, aigus, et
 bien plus si tu veux aller loin. Il agit sur tout ce que tu
 écoutes : musique, jeux, films, appels.
 
-  Version           0.9.0
+  Version           0.9.1
   Système           Windows 11 (64 bits)
                     Windows 10 22H2 : prévu, pas encore testé
   Langues           français et anglais

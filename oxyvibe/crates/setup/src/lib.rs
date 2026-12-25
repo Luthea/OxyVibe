@@ -13,6 +13,20 @@ pub fn ctx<T, E: std::fmt::Display>(what: &str, r: Result<T, E>) -> Res<T> {
     r.map_err(|e| format!("{what}: {e}"))
 }
 
+/// Tells what went wrong, for the next time.
+pub fn log_file() -> std::path::PathBuf {
+    oxyvibe_core::link::default_dir().with_file_name("setup.log")
+}
+pub(crate) fn note(line: &str) {
+    use std::io::Write;
+    let seconds = std::time::UNIX_EPOCH.elapsed().map_or(0, |d| d.as_secs());
+    let file = log_file();
+    let _ = file.parent().map(std::fs::create_dir_all);
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(file) {
+        let _ = writeln!(f, "{seconds} {} {line}", env!("CARGO_PKG_VERSION"));
+    }
+}
+
 /// The program is in place but not the engine: the app can offer it again.
 pub const ENGINE_FAILED: i32 = 3;
 
@@ -27,8 +41,11 @@ pub fn run(args: &[String], dll: &[u8]) -> i32 {
             let devices: Vec<String> = rest.iter().filter(|a| !a.starts_with("--")).cloned().collect();
             let place = app::Place::real();
             let program = ctx("program", std::env::current_exe()).and_then(|exe| app::install(&place, &exe, desktop));
-            if program.is_ok() && !devices.is_empty() && engine::activate(&devices, dll).is_err() {
-                return ENGINE_FAILED;
+            if program.is_ok() && !devices.is_empty() {
+                if let Err(e) = engine::activate(&devices, dll) {
+                    note(&format!("install, engine: {e}"));
+                    return ENGINE_FAILED;
+                }
             }
             program
         }
@@ -47,6 +64,9 @@ pub fn run(args: &[String], dll: &[u8]) -> i32 {
     };
     match result {
         Ok(()) => 0,
-        Err(_) => 1,
+        Err(e) => {
+            note(&format!("{}: {e}", args.first().map_or("?", String::as_str)));
+            1
+        }
     }
 }

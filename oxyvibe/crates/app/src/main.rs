@@ -13,6 +13,7 @@ mod system;
 mod text;
 mod ui;
 mod update;
+mod wallpaper;
 
 use controls::{has_gain, Control};
 use futures::StreamExt;
@@ -92,6 +93,15 @@ enum Panel {
     Prefs,
 }
 
+/// What is behind the main window.
+#[derive(Clone, Copy, PartialEq)]
+enum Wall {
+    None,
+    Loading,
+    Shown,
+    Failed(wallpaper::Problem),
+}
+
 /// One-line text field; the cursor stays at the end.
 #[derive(Default)]
 struct Field {
@@ -141,6 +151,9 @@ struct Oxy {
     clear_area: Rc<Cell<Bounds<Pixels>>>,
     hue_area: Rc<Cell<Bounds<Pixels>>>,
     mica_possible: bool,
+    wall: Wall,
+    /// Energy saving or reduced animations stop it on one picture.
+    wall_frozen: bool,
     backdrop: WindowBackgroundAppearance,
 
     host: Host,
@@ -161,11 +174,12 @@ struct Oxy {
 impl Oxy {
     fn new(host: Host, cx: &mut Context<Self>) -> Self {
         system::init_com();
-        let french = system::app_french();
         let data = data_dir();
+        let memory = Memory::load(&data);
+        let french = system::is_french(memory.language);
         let library = Library::new(&data);
         let mut me = Self {
-            t: if french { &text::FR } else { &text::EN },
+            t: text::of(french),
             french,
             devices: vec![],
             selected: None,
@@ -184,7 +198,7 @@ impl Oxy {
             span: 0.0,
             builtins: builtins(french),
             presets: library.load(),
-            memory: Memory::load(&data),
+            memory,
             library,
             data,
             band: 0,
@@ -197,6 +211,8 @@ impl Oxy {
             clear_area: Default::default(),
             hue_area: Default::default(),
             mica_possible: system::has_mica(),
+            wall: Wall::None,
+            wall_frozen: false,
             backdrop: WindowBackgroundAppearance::Opaque,
             host,
             main: None,
@@ -494,6 +510,29 @@ impl Oxy {
         }
     }
 
+    /// In the order of the lists.
+    fn listed(&self) -> Vec<&Preset> {
+        ordered(&self.presets, &self.builtins, &self.memory.favorites)
+    }
+
+    fn toggle_favorite(&mut self, id: &str) {
+        if !self.memory.favorites.remove(id) {
+            self.memory.favorites.insert(id.to_owned());
+        }
+        self.menu = None;
+        self.remember();
+    }
+
+    fn set_language(&mut self, language: Language) {
+        self.memory.language = language;
+        self.remember();
+        self.french = system::is_french(language);
+        self.t = text::of(self.french);
+        self.builtins = builtins(self.french);
+        self.message = None;
+        self.tell_host();
+    }
+
     fn all_presets(&self) -> Vec<Preset> {
         self.builtins.iter().chain(&self.presets).cloned().collect()
     }
@@ -625,6 +664,7 @@ impl Oxy {
         }
         // Devices using it keep their sound, as an unsaved one.
         self.memory.active.retain(|_, v| v != id);
+        self.memory.favorites.remove(id);
         self.remember();
         self.presets = self.library.load();
     }
@@ -706,6 +746,25 @@ impl Oxy {
             match answer.await {
                 Ok(Ok(Some(paths))) => {
                     let _ = this.update(cx, |me, cx| me.import(&paths, cx));
+                }
+                Ok(Ok(None)) => {}
+                _ => Self::no_file_window(&this, cx),
+            }
+        })
+        .detach();
+    }
+
+    fn pick_wallpaper(&mut self, cx: &mut Context<Self>) {
+        let options = PathPromptOptions { files: true, directories: false, multiple: false, prompt: None };
+        let answer = cx.prompt_for_paths(options);
+        cx.spawn(async move |this, cx| {
+            match answer.await {
+                Ok(Ok(Some(paths))) => {
+                    let _ = this.update(cx, |me, cx| {
+                        me.memory.wallpaper = paths.into_iter().next();
+                        me.remember();
+                        cx.notify();
+                    });
                 }
                 Ok(Ok(None)) => {}
                 _ => Self::no_file_window(&this, cx),

@@ -173,7 +173,7 @@ pub fn ink(color: u32) -> u32 {
     if 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.36 { 0x14101cff } else { 0xffffffff }
 }
 
-fn mix(a: u32, b: u32, t: f32) -> u32 {
+pub fn mix(a: u32, b: u32, t: f32) -> u32 {
     let (a, b) = (a.to_be_bytes(), b.to_be_bytes());
     u32::from_be_bytes(std::array::from_fn(|i| (a[i] as f32 + (b[i] as f32 - a[i] as f32) * t).round() as u8))
 }

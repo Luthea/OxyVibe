@@ -15,6 +15,15 @@ pub fn icon(glyph: &'static str, size: f32) -> Div {
     div().font_family(ICONS).text_size(px(size)).child(glyph)
 }
 
+/// In front of a preset: a dot, or a star for a favourite.
+pub fn mark(color: u32, lit: bool, favorite: bool, th: Theme) -> Div {
+    if favorite {
+        // As wide as the dot, so that the names stay aligned.
+        return icon("\u{E735}", 11.).w(px(7.)).flex().justify_center().text_color(rgba(if lit { th.neon[0] } else { th.neon[1] }));
+    }
+    div().flex_none().size(px(7.)).rounded_full().bg(rgba(color)).when(lit, |s| s.shadow(th.glow(color, 0.9, 8.)))
+}
+
 pub fn pill(id: impl Into<ElementId>, label: impl IntoElement, th: Theme) -> Stateful<Div> {
     div()
         .id(id)
@@ -605,11 +614,10 @@ impl Oxy {
                 }))
                 .child(label)
         };
-        // The user's own presets first.
-        self.presets
-            .iter()
-            .chain(&self.builtins)
+        self.listed()
+            .into_iter()
             .map(|p| {
+                let favorite = self.memory.favorites.contains(&p.id);
                 let chosen = Some(&p.id) == current.as_ref();
                 let open = self.menu.as_ref() == Some(&p.id);
                 let (pick, toggle) = (p.id.clone(), p.id.clone());
@@ -629,14 +637,7 @@ impl Oxy {
                         me.menu = None;
                         me.go(Next::Preset(pick.clone()), cx);
                     }))
-                    .child(
-                        div()
-                            .flex_none()
-                            .size(px(7.))
-                            .rounded_full()
-                            .bg(rgba(if chosen { th.neon[0] } else if p.builtin { th.track } else { th.neon[2] }))
-                            .when(chosen, |s| s.shadow(th.glow(th.neon[0], 0.9, 8.))),
-                    )
+                    .child(mark(if chosen { th.neon[0] } else if p.builtin { th.track } else { th.neon[2] }, chosen, favorite, th))
                     .child(div().flex_1().min_w_0().truncate().child(p.name.clone()))
                     .child(
                         div()
@@ -660,6 +661,9 @@ impl Oxy {
                 if open {
                     let t = self.t;
                     let id = p.id.clone();
+                    let star = id.clone();
+                    let label = if favorite { t.unfavorite } else { t.favorite };
+                    actions.push(action("a-star".into(), label.into(), Box::new(move |me, _, _| me.toggle_favorite(&star)), cx));
                     if !p.builtin {
                         let id = id.clone();
                         actions.push(action("a-rename".into(), t.rename.into(), Box::new(move |me, _, _| me.ask_name(Naming::Rename(id.clone()))), cx));
@@ -1074,7 +1078,9 @@ impl Oxy {
         let glow = self.switch("halo", t.halo, m.halo, set(|m| m.halo = !m.halo), th, cx);
         let calm = self.switch("calm", t.calm, m.calm, set(|m| m.calm = !m.calm), th, cx);
         let blur = self.switch("blur", t.blur, m.blur, set(|m| m.blur = !m.blur), th, cx);
-        let live = m.style == Style::Sober && self.mica_possible && m.backdrop == Backdrop::Live;
+        // A wallpaper takes the place of these.
+        let clear = m.style == Style::Sober && self.mica_possible && self.wall != Wall::Shown;
+        let live = clear && m.backdrop == Backdrop::Live;
         let backdrop = [
             (t.backdrop_wallpaper, Backdrop::Wallpaper),
             (t.backdrop_live, Backdrop::Live),
@@ -1090,7 +1096,7 @@ impl Oxy {
                     .child(div().text_lg().font_weight(FontWeight::BOLD).child(t.look))
                     .child(row(t.style, self.choices("styles", styles.into(), th, cx).into_any_element()))
                     .child(row(t.colors, self.choices("colors", colors.into(), th, cx).into_any_element()))
-                    .when(m.style == Style::Sober && self.mica_possible, |s| {
+                    .when(clear, |s| {
                         s.child(row(t.backdrop, self.choices("backdrop", backdrop.into(), th, cx).into_any_element()))
                     })
                     .when(live, |s| s.child(self.clearness(th, cx)).child(blur))
@@ -1157,9 +1163,23 @@ impl Oxy {
             )
     }
 
+    /// Transparency in use: the one of the wallpaper, or of the live backdrop.
+    fn clear_level(&self) -> f32 {
+        if self.wall == Wall::Shown { self.memory.wall_clearness } else { self.memory.clearness }
+    }
+    fn set_clear_level(&mut self, v: f32) {
+        if self.wall == Wall::Shown {
+            self.memory.wall_clearness = v;
+        } else {
+            self.memory.clearness = v;
+        }
+    }
+
     /// How much of the background shows.
-    fn clearness(&self, th: Theme, cx: &mut Context<Self>) -> impl IntoElement {
-        let (t, f) = (self.t, self.memory.clearness.clamp(0.0, 100.0) / 100.0);
+    pub fn clearness(&self, th: Theme, cx: &mut Context<Self>) -> impl IntoElement {
+        let (t, f) = (self.t, self.clear_level().clamp(0.0, 100.0) / 100.0);
+        let wall = self.wall == Wall::Shown;
+        let (name, usual) = if wall { (t.wall_clearness, WALL_CLEARNESS) } else { (t.clearness, CLEARNESS) };
         let area = self.clear_area.clone();
         let line = div().absolute().left_0().top(px(10.)).h(px(6.)).rounded_full();
         div()
@@ -1171,8 +1191,8 @@ impl Oxy {
                     .flex()
                     .items_center()
                     .text_xs()
-                    .child(div().flex_1().text_color(rgba(th.dim)).child(t.clearness))
-                    .when(self.memory.clearness != CLEARNESS, |s| {
+                    .child(div().flex_1().text_color(rgba(th.dim)).child(name))
+                    .when(self.clear_level() != usual, |s| {
                         s.child(
                             div()
                                 .id("clearness-reset")
@@ -1181,8 +1201,8 @@ impl Oxy {
                                 .text_color(rgba(th.dim))
                                 .hover(|s| s.text_color(rgba(th.text)))
                                 .child(t.clearness_reset)
-                                .on_click(cx.listener(|me, _, _, cx| {
-                                    me.memory.clearness = CLEARNESS;
+                                .on_click(cx.listener(move |me, _, _, cx| {
+                                    me.set_clear_level(usual);
                                     me.remember();
                                     cx.notify();
                                 })),
@@ -1224,7 +1244,7 @@ impl Oxy {
     fn pick_clearness(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) {
         let b = self.clear_area.get();
         let f = (at.x - b.origin.x) / b.size.width.max(px(1.));
-        self.memory.clearness = (f.clamp(0.0, 1.0) * 100.0).round();
+        self.set_clear_level((f.clamp(0.0, 1.0) * 100.0).round());
         cx.notify();
     }
 
@@ -1349,6 +1369,7 @@ fn place(area: &Cell<Bounds<Pixels>>, b: Bounds<Pixels>, window: &mut Window) {
 impl Oxy {
     fn wanted_backdrop(&self, dark: bool, window: &Window) -> WindowBackgroundAppearance {
         match self.memory.backdrop {
+            _ if self.wall == Wall::Shown => WindowBackgroundAppearance::Transparent,
             _ if self.memory.style != Style::Sober || !self.mica_possible => WindowBackgroundAppearance::Opaque,
             Backdrop::Live if self.memory.blur => WindowBackgroundAppearance::Blurred,
             Backdrop::Live => WindowBackgroundAppearance::Transparent,
@@ -1370,18 +1391,28 @@ impl Oxy {
 
     /// The same, with the transparency of the main window.
     pub fn theme(&self, window: &Window) -> (Theme, bool) {
-        let (mut th, dark) = self.solid_theme(window);
+        let (mut th, mut dark) = self.solid_theme(window);
+        if self.wall == Wall::Shown && self.memory.colors == ColorMode::Auto {
+            // Light text on a dark veil can be read over any picture.
+            (th, dark) = (Theme::new(self.memory.style, true, self.memory.hue), true);
+        }
         let clear = |c: u32, alpha: u32| c & 0xffffff00 | alpha;
         match self.wanted_backdrop(dark, window) {
             WindowBackgroundAppearance::MicaBackdrop => (th.base, th.tint) = (clear(th.base, 0xa8), clear(th.tint, 0x90)),
             WindowBackgroundAppearance::Blurred | WindowBackgroundAppearance::Transparent => {
-                let c = self.memory.clearness.clamp(0.0, 100.0) / 100.0;
+                let c = self.clear_level().clamp(0.0, 100.0) / 100.0;
+                // Dark text needs a lighter picture.
+                let c = if self.wall == Wall::Shown && !dark { c * 0.55 } else { c };
                 let alpha = |v: f32| (v.clamp(0.0, 1.0) * 255.0) as u32;
                 // Panels take over when the rest gets very clear: text stays readable.
                 if c > CLEARNESS / 100.0 {
                     th.panel = clear(th.base, alpha((c - CLEARNESS / 100.0) * 0.62));
                 }
                 (th.base, th.tint) = (clear(th.base, alpha(1.0 - c)), clear(th.tint, alpha(1.0 - c * 1.25)));
+                if self.wall == Wall::Shown {
+                    // Pictures have bright and dark parts: small texts stand out more.
+                    th.dim = mix(th.dim, th.text, 0.6);
+                }
             }
             _ => {}
         }
@@ -1396,6 +1427,10 @@ impl Render for Oxy {
         if backdrop != self.backdrop {
             if self.backdrop == WindowBackgroundAppearance::MicaBackdrop {
                 system::clear_mica();
+            }
+            if backdrop == WindowBackgroundAppearance::MicaBackdrop {
+                // Mica does not show while another transparency is on.
+                window.set_background_appearance(WindowBackgroundAppearance::Opaque);
             }
             self.backdrop = backdrop;
             window.set_background_appearance(backdrop);

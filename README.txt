@@ -7,7 +7,7 @@ OxyVibe règle le son de ton PC : basses, médiums, aigus, et
 bien plus si tu veux aller loin. Il agit sur tout ce que tu
 écoutes : musique, jeux, films, appels.
 
-  Version           0.9.1
+  Version           0.10.0
   Système           Windows 11 (64 bits)
                     Windows 10 22H2 : prévu, pas encore testé
   Langues           français et anglais
@@ -32,11 +32,13 @@ CE QUE FAIT OXYVIBE
   - 11 préréglages fournis : Électro, Hip-hop, Rock, Films,
     Jeux, Voix et podcasts...
   - Crée les tiens, partage-les dans un petit fichier.
+  - Garde tes favoris en haut de la liste.
   - Importe les corrections de casque AutoEq.
 
   L'APPARENCE
   - Trois styles : Boîte de nuit, Sobre et Studio.
   - Thème clair ou sombre, couleur au choix.
+  - Ton propre fond d'écran : image, GIF ou vidéo.
   - Spectre en direct : barres ou vague, avec halo.
   - Curseurs, boutons rotatifs ou courbe à déplacer.
 
@@ -53,7 +55,7 @@ INSTALLER
   1. Télécharge OxyVibe-Installer.exe :
      https://github.com/Luthea/OxyVibe/releases/latest
 
-  2. Lance-le et choisis tes sorties audio.
+  2. Lance-le, choisis ta langue et tes sorties audio.
 
   3. Accepte la demande de Windows.
 
@@ -93,7 +95,7 @@ bibliothèque graphique de l'éditeur Zed.
   oxyvibe/crates/apo      moteur chargé par Windows Audio
   oxyvibe/crates/app      interface
   oxyvibe/crates/setup    installation et désinstallation
-  oxyvibe/vendor          copie modifiée d'une partie de GPUI
+  oxyvibe/vendor          copies modifiées de deux parties de GPUI
                           (licence Apache-2.0)
   docs                    site web
 

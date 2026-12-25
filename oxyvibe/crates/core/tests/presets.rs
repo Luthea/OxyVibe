@@ -210,3 +210,27 @@ fn old_halo_setting_becomes_a_switch() {
     assert_eq!(Memory::load(&dir), m);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn favorites_come_first_and_the_rest_keeps_its_order() {
+    let own: Vec<_> = ["a", "b", "c"].map(|n| Preset { id: format!("p-{n}"), name: n.into(), sound: Sound::default(), builtin: false }).into();
+    let builtins = builtins(true);
+    let favorites = ["p-c", "builtin-rock", "gone"].map(String::from).into();
+    let ids: Vec<_> = ordered(&own, &builtins, &favorites).iter().map(|p| p.id.as_str()).collect();
+    assert_eq!(ids[..5], ["p-c", "builtin-rock", "p-a", "p-b", "builtin-neutral"]);
+    assert_eq!(ids.len(), own.len() + builtins.len());
+}
+
+#[test]
+fn settings_of_older_versions_are_read() {
+    let dir = std::env::temp_dir().join(format!("oxyvibe-old-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("app.json"), r#"{"advanced":true,"clearness":100.0}"#).unwrap();
+    let mut m = Memory::load(&dir);
+    assert!(m.advanced && m.favorites.is_empty() && m.language == Language::Auto && m.wallpaper.is_none());
+    m.wallpaper = Some(r"C:\Images\été.mp4".into());
+    m.language = Language::English;
+    m.save(&dir).unwrap();
+    assert_eq!(Memory::load(&dir), m);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

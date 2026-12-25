@@ -23,7 +23,30 @@ macro_rules! texts {
     };
 }
 
+pub fn of(french: bool) -> &'static Text {
+    if french { &FR } else { &EN }
+}
+
 texts! {
+    favorite: "Mettre en favori", "Add to favourites";
+    unfavorite: "Retirer des favoris", "Remove from favourites";
+    language: "Langue", "Language";
+    language_auto: "Comme Windows", "Like Windows";
+    wall: "Fond d'écran d'OxyVibe", "OxyVibe wallpaper";
+    wall_pick: "Choisir un fichier…", "Choose a file…";
+    wall_change: "Changer…", "Change…";
+    wall_none: "Retirer", "Remove";
+    wall_help: "Image, GIF ou vidéo, MP4 par exemple. Le fichier reste à sa place : ne le supprime pas.",
+        "Picture, GIF or video, such as MP4. The file stays where it is: do not delete it.";
+    wall_loading: "Chargement…", "Loading…";
+    wall_missing: "Fichier introuvable. Il a peut-être été déplacé ou supprimé.", "File not found. It may have been moved or deleted.";
+    wall_bad: "Windows ne peut pas afficher ce fichier. Essaie une image JPG ou PNG, ou une vidéo MP4 (H.264).",
+        "Windows cannot show this file. Try a JPG or PNG picture, or an MP4 (H.264) video.";
+    wall_saving: "Animation en pause pour économiser l'énergie. Choisis « Jamais » plus bas pour la garder.",
+        "Animation paused to save energy. Choose \"Never\" below to keep it.";
+    wall_calm: "Animation en pause : « Animations réduites » est activé dans l'apparence.",
+        "Animation paused: \"Reduced animations\" is on in Appearance.";
+    wall_clearness: "Visibilité du fond", "Wallpaper visibility";
     outputs: "Sorties audio", "Audio outputs";
     default: "Par défaut", "Default";
     no_device: "Aucune sortie audio active", "No active audio output";
@@ -91,8 +114,8 @@ texts! {
     saver_auto: "Sur batterie", "On battery";
     saver_always: "Toujours", "Always";
     saver_never: "Jamais", "Never";
-    saver_note: "Ralentit le spectre et l'arrête quand tu utilises une autre fenêtre. Le son ne change pas.",
-        "Slows the spectrum down and stops it while you use another window. The sound does not change.";
+    saver_note: "Fige le fond animé, ralentit le spectre et l'arrête quand tu utilises une autre fenêtre. Le son ne change pas.",
+        "Freezes the animated wallpaper, slows the spectrum down and stops it while you use another window. The sound does not change.";
     pin: "Garder au premier plan", "Keep on top";
     shortcuts: "Raccourcis clavier, partout dans Windows", "Keyboard shortcuts, everywhere in Windows";
     shortcut_none: "Aucun", "None";

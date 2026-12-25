@@ -27,7 +27,8 @@
      complémentaires », puis « Exécuter quand même ».
      Ce message apparaît car OxyVibe n'est pas encore signé.
 
-  3. Coche les sorties audio à régler : casque, enceintes...
+  3. Choisis la langue en haut : français ou English.
+     Coche les sorties audio à régler : casque, enceintes...
 
   4. Clique sur « Installer » et accepte la demande de
      Windows. Le son peut se couper quelques secondes.
@@ -84,6 +85,9 @@ deviennent des bandes, sans changer le son.
   dupliquer ou de l'exporter, et aussi de renommer ou de
   supprimer les tiens.
 
+  Favoris       « Mettre en favori » garde le préréglage en
+                haut de la liste, avec une étoile.
+
   Partager      « Exporter... » crée un petit fichier
                 .oxyvibe à envoyer à qui tu veux.
 
@@ -127,12 +131,30 @@ ton clic. OxyVibe te prévient avant de perdre un changement.
   Avec le style Sobre, « Transparence : En direct » laisse
   voir ton fond d'écran, même animé.
 
+  METTRE SON PROPRE FOND
+  1. Ouvre les réglages (roue dentée).
+  2. Dans « Fond d'écran d'OxyVibe », clique sur « Choisir
+     un fichier... ».
+  3. Prends une image, un GIF ou une vidéo.
+  4. Ajuste « Visibilité du fond » pour bien lire le texte.
+
+  - Le fichier n'est pas copié : s'il est déplacé ou
+    supprimé, le fond disparaît.
+  - Le son de la vidéo n'est jamais joué.
+  - Si une vidéo est refusée, convertis-la en MP4 (H.264).
+
+  La langue se change aussi dans les réglages.
+
 
 7. BATTERIE
 ------------------------------------------------------------
 
-  Sur batterie, le spectre ralentit et s'arrête quand tu
-  utilises une autre fenêtre. Le son ne change pas.
+  Sur batterie, le fond animé se fige. Le spectre ralentit,
+  puis s'arrête quand tu utilises une autre fenêtre. Le son
+  ne change pas.
+
+  Pour garder l'animation : roue dentée, « Économie
+  d'énergie », puis « Jamais ».
 
   Pour économiser encore plus, ferme la fenêtre :
   l'égaliseur continue sans elle.

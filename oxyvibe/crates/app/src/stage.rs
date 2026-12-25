@@ -4,7 +4,9 @@
 use crate::look::*;
 use crate::*;
 use crate::system::Sight;
+use crate::wallpaper::{Event, Wallpaper};
 use gpui::prelude::*;
+use windows::Win32::Foundation::HWND;
 
 /// Width of the three window buttons.
 pub const BUTTONS: f32 = 138.;
@@ -17,7 +19,11 @@ pub struct Stage {
 impl Stage {
     pub fn new(oxy: Entity<Oxy>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         oxy.update(cx, |me, cx| me.attach(window, cx));
-        let light = cx.new(|cx| Light::new(oxy.clone(), cx));
+        let hwnd = match raw_window_handle::HasWindowHandle::window_handle(window).map(|h| h.as_raw()) {
+            Ok(raw_window_handle::RawWindowHandle::Win32(h)) => Some(HWND(h.hwnd.get() as *mut _)),
+            _ => None,
+        };
+        let light = cx.new(|cx| Light::new(oxy.clone(), hwnd, cx));
         Self { oxy, light }
     }
 }
@@ -81,10 +87,16 @@ struct Light {
     sight: Sight,
     saving: bool,
     checked: Option<Instant>,
+    hwnd: Option<HWND>,
+    wall: Option<Wallpaper>,
+    /// The file `wall` was asked to show.
+    file: Option<PathBuf>,
+    /// Counts the files asked for, to ignore answers about older ones.
+    turn: u32,
 }
 
 impl Light {
-    fn new(oxy: Entity<Oxy>, cx: &mut Context<Self>) -> Self {
+    fn new(oxy: Entity<Oxy>, hwnd: Option<HWND>, cx: &mut Context<Self>) -> Self {
         let (tell, mut fresh) = futures::channel::mpsc::channel(1);
         cx.spawn(async move |this, cx| {
             let mut last = Instant::now();
@@ -98,7 +110,108 @@ impl Light {
         })
         .detach();
         let demo = std::env::var_os("OXYVIBE_DEMO").is_some();
-        Self { oxy, capture: capture::Capture::new(tell), motion: Motion::default(), moving: false, demo, sight: Sight::Front, saving: false, checked: None }
+        // Nothing is behind this new window yet.
+        oxy.update(cx, |me, _| me.wall = Wall::None);
+        Self {
+            oxy,
+            capture: capture::Capture::new(tell),
+            motion: Motion::default(),
+            moving: false,
+            demo,
+            sight: Sight::Front,
+            saving: false,
+            checked: None,
+            hwnd,
+            wall: None,
+            file: None,
+            turn: 0,
+        }
+    }
+
+    /// Follows the setting, and rests when nobody looks.
+    fn follow_wallpaper(&mut self, cx: &mut Context<Self>) {
+        let oxy = self.oxy.read(cx);
+        let play = self.sight != Sight::Hidden && !self.saving && !oxy.memory.calm;
+        if self.file != oxy.memory.wallpaper {
+            self.file = oxy.memory.wallpaper.clone();
+            self.turn += 1;
+            let state = match self.file.clone() {
+                None => {
+                    // The interface becomes opaque first.
+                    let turn = self.turn;
+                    cx.spawn(async move |this, cx| {
+                        cx.background_executor().timer(Duration::from_millis(300)).await;
+                        let _ = this.update(cx, |me, _| {
+                            if me.turn == turn {
+                                me.wall = None;
+                            }
+                        });
+                    })
+                    .detach();
+                    Wall::None
+                }
+                Some(file) => self.open_wallpaper(file, cx),
+            };
+            self.set_wall(state, cx);
+        }
+        if let Some(w) = &self.wall {
+            w.play(play);
+        }
+        let frozen = (self.saving || self.oxy.read(cx).memory.calm) && self.wall.as_ref().is_some_and(Wallpaper::moving);
+        if frozen != self.oxy.read(cx).wall_frozen {
+            self.oxy.update(cx, |me, cx| {
+                me.wall_frozen = frozen;
+                cx.notify();
+            });
+            gpui_platform_windows::request_frame();
+        }
+    }
+
+    fn open_wallpaper(&mut self, file: PathBuf, cx: &mut Context<Self>) -> Wall {
+        if self.wall.is_none() {
+            self.wall = self.hwnd.and_then(|h| Wallpaper::new(h).ok());
+        }
+        let shown = self.oxy.read(cx).wall == Wall::Shown;
+        let Some(w) = &mut self.wall else { return Wall::Failed(wallpaper::Problem::Unreadable) };
+        let (tell, mut events) = futures::channel::mpsc::channel(4);
+        w.open(file, tell);
+        let turn = self.turn;
+        cx.spawn(async move |this, cx| {
+            while let Some(e) = events.next().await {
+                let _ = this.update(cx, |me, cx| {
+                    if me.turn == turn {
+                        me.wallpaper_event(e, cx);
+                    }
+                });
+            }
+        })
+        .detach();
+        if shown { Wall::Shown } else { Wall::Loading }
+    }
+
+    fn wallpaper_event(&mut self, e: Event, cx: &mut Context<Self>) {
+        let state = match e {
+            Event::Ready(p) => match self.wall.as_mut().map(|w| w.show(p)) {
+                Some(Ok(())) => Wall::Shown,
+                _ => Wall::Failed(wallpaper::Problem::Unreadable),
+            },
+            Event::Failed(p) => Wall::Failed(p),
+            Event::Lost => {
+                // Everything is made again at the next turn.
+                (self.wall, self.file) = (None, None);
+                Wall::None
+            }
+        };
+        self.set_wall(state, cx);
+    }
+
+    fn set_wall(&mut self, state: Wall, cx: &mut Context<Self>) {
+        self.oxy.update(cx, |me, cx| {
+            me.wall = state;
+            cx.notify();
+        });
+        cx.notify();
+        gpui_platform_windows::request_frame();
     }
 
     /// One picture. Returns the time until the next one: long when there is
@@ -113,6 +226,7 @@ impl Light {
                 Saver::Never => false,
             };
         }
+        self.follow_wallpaper(cx);
         let oxy = self.oxy.read(cx);
         let calm = oxy.memory.calm;
         let pace = Duration::from_millis(match (self.sight, self.saving) {
@@ -151,6 +265,10 @@ impl Light {
 
 impl Render for Light {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Some(w) = &mut self.wall {
+            let (size, scale) = (window.viewport_size(), window.scale_factor());
+            w.fit(f32::from(size.width) * scale, f32::from(size.height) * scale);
+        }
         let oxy = self.oxy.read(cx);
         let (th, _) = oxy.theme(window);
         let (panel, curve) = (oxy.panel_area.get(), oxy.curve_area.get());

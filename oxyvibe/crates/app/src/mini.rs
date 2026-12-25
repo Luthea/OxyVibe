@@ -1,7 +1,7 @@
 //! Small panel opened from the icon near the clock.
 use crate::host::Spot;
 use crate::look::Theme;
-use crate::ui::{bright, icon, pill};
+use crate::ui::{bright, icon, mark, pill};
 use crate::*;
 use gpui::prelude::*;
 
@@ -102,7 +102,7 @@ impl Render for Mini {
         let (t, th) = (oxy.t, oxy.solid_theme(window).0);
         let (on, pinned) = (oxy.settings.enabled, oxy.memory.mini_pinned);
         let current = oxy.current().map(|p| p.id.clone()).or((!oxy.modified()).then(|| oxy.builtins[0].id.clone()));
-        let row = |id: ElementId, chosen: bool, label: String| {
+        let row = |id: ElementId, chosen: bool, favorite: bool, label: String| {
             div()
                 .id(id)
                 .flex_none()
@@ -115,19 +115,12 @@ impl Render for Mini {
                 .text_sm()
                 .cursor_pointer()
                 .map(|s| if chosen { s.bg(rgba(th.track)).font_weight(FontWeight::SEMIBOLD) } else { s.hover(|s| s.bg(rgba(th.track))) })
-                .child(
-                    div()
-                        .flex_none()
-                        .size(px(7.))
-                        .rounded_full()
-                        .bg(rgba(if chosen { th.neon[0] } else { th.track }))
-                        .when(chosen, |s| s.shadow(th.glow(th.neon[0], 0.9, 8.))),
-                )
+                .child(mark(if chosen { th.neon[0] } else { th.track }, chosen, favorite, th))
                 .child(div().flex_1().min_w_0().truncate().child(label))
         };
         let heading = |s: &'static str| div().flex_none().px_1().pt_1().text_xs().text_color(rgba(th.dim)).child(s);
         let devices: Vec<_> = oxy.devices.iter().map(|d| (d.guid.clone(), d.name.clone(), Some(&d.guid) == oxy.selected.as_ref())).collect();
-        let presets: Vec<_> = oxy.presets.iter().chain(&oxy.builtins).map(|p| (p.id.clone(), p.name.clone(), Some(&p.id) == current.as_ref())).collect();
+        let presets: Vec<_> = oxy.listed().into_iter().map(|p| (p.id.clone(), p.name.clone(), Some(&p.id) == current.as_ref(), oxy.memory.favorites.contains(&p.id))).collect();
         let (active, comparing) = (oxy.active, oxy.comparing);
         let status = if oxy.modified() { t.modified } else if !active { t.not_installed } else { "" };
 
@@ -135,7 +128,7 @@ impl Render for Mini {
             .into_iter()
             .enumerate()
             .map(|(i, (guid, name, chosen))| {
-                row(("mini-device", i).into(), chosen, name).on_click(cx.listener(move |me, _, window, cx| {
+                row(("mini-device", i).into(), chosen, false, name).on_click(cx.listener(move |me, _, window, cx| {
                     if !chosen {
                         me.go(Next::Device(guid.clone()), window, cx);
                     }
@@ -145,8 +138,8 @@ impl Render for Mini {
         let preset_rows: Vec<_> = presets
             .into_iter()
             .enumerate()
-            .map(|(i, (id, name, chosen))| {
-                row(("mini-preset", i).into(), chosen, name)
+            .map(|(i, (id, name, chosen, favorite))| {
+                row(("mini-preset", i).into(), chosen, favorite, name)
                     .on_click(cx.listener(move |me, _, window, cx| me.go(Next::Preset(id.clone()), window, cx)))
             })
             .collect();

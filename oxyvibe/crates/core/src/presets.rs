@@ -382,6 +382,16 @@ pub enum Saver {
     Never,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Language {
+    /// Same as Windows.
+    #[default]
+    Auto,
+    French,
+    English,
+}
+
 /// What a global shortcut can do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -407,12 +417,28 @@ pub struct Shortcut {
 /// Transparency of the live backdrop, in percent, when nothing was chosen.
 pub const CLEARNESS: f32 = 28.0;
 
+/// The same for the picture or video behind the window.
+pub const WALL_CLEARNESS: f32 = 65.0;
+
+/// Every list shows them this way: favourites, then the user's own, then the rest.
+pub fn ordered<'a>(own: &'a [Preset], builtins: &'a [Preset], favorites: &BTreeSet<String>) -> Vec<&'a Preset> {
+    let mut all: Vec<_> = own.iter().chain(builtins).collect();
+    all.sort_by_key(|p| !favorites.contains(&p.id));
+    all
+}
+
 /// What the app remembers between two launches.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Memory {
     /// Active preset of each device, kept while it is unplugged.
     pub active: BTreeMap<String, String>,
+    /// Presets kept at the top of the list.
+    pub favorites: BTreeSet<String>,
+    pub language: Language,
+    /// Picture or video behind the window. The file stays where it is.
+    pub wallpaper: Option<PathBuf>,
+    pub wall_clearness: f32,
     pub advanced: bool,
     pub controls: ControlStyle,
     pub style: Style,
@@ -452,6 +478,10 @@ impl Default for Memory {
     fn default() -> Self {
         Self {
             active: BTreeMap::new(),
+            favorites: BTreeSet::new(),
+            language: Language::default(),
+            wallpaper: None,
+            wall_clearness: WALL_CLEARNESS,
             advanced: false,
             controls: ControlStyle::default(),
             style: Style::default(),

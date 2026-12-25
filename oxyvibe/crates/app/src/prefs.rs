@@ -163,7 +163,7 @@ impl Oxy {
         if self.modified() {
             return self.notice(self.t.save_first, self.t.save_first_body.into());
         }
-        let ids: Vec<String> = self.presets.iter().chain(&self.builtins).map(|p| p.id.clone()).collect();
+        let ids: Vec<String> = self.listed().into_iter().map(|p| p.id.clone()).collect();
         let current = self.current().map_or(&self.builtins[0].id, |p| &p.id);
         let at = ids.iter().position(|i| i == current).unwrap_or(0) as isize;
         let next = (at + step).rem_euclid(ids.len() as isize) as usize;
@@ -267,12 +267,25 @@ impl Oxy {
             });
             (l, m.saver == v, click)
         });
+        let languages = [(t.language_auto, Language::Auto), ("Français", Language::French), ("English", Language::English)].map(|(l, v)| {
+            let click: ui::Click = Box::new(move |me, _, _| me.set_language(v));
+            (l, m.language == v, click)
+        });
         div()
             .flex()
             .flex_col()
             .gap_4()
             .child(div().text_lg().font_weight(FontWeight::BOLD).child(t.prefs))
-            .child(div().flex().flex_col().gap_1().child(self.switch("tray", t.tray, m.tray, tray, th, cx)).when(m.tray, |s| s.child(note(t.tray_note))))
+            .child(self.wallpaper_block(th, cx))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .items_start()
+                    .child(div().text_xs().text_color(rgba(th.dim)).child(t.language))
+                    .child(self.choices("languages", languages.into(), th, cx)),
+            )            .child(div().flex().flex_col().gap_1().child(self.switch("tray", t.tray, m.tray, tray, th, cx)).when(m.tray, |s| s.child(note(t.tray_note))))
             .when(m.tray, |s| {
                 let moved = m.mini && m.mini_at.is_some();
                 s.child(
@@ -322,6 +335,43 @@ impl Oxy {
                     .child(div().text_xs().text_color(rgba(th.dim)).child(t.shortcut_help)),
             )
             .children(self.update_settings(th, cx))
+    }
+
+    fn wallpaper_block(&self, th: Theme, cx: &mut Context<Self>) -> impl IntoElement {
+        let t = self.t;
+        let file = self.memory.wallpaper.as_ref();
+        let name = file.map(|f| f.file_name().unwrap_or(f.as_os_str()).to_string_lossy().into_owned());
+        let note = match self.wall {
+            Wall::Failed(wallpaper::Problem::Missing) => (t.wall_missing, th.alert),
+            Wall::Failed(wallpaper::Problem::Unreadable) => (t.wall_bad, th.alert),
+            Wall::Loading => (t.wall_loading, th.dim),
+            Wall::Shown if self.wall_frozen && self.memory.calm => (t.wall_calm, th.neon[2]),
+            Wall::Shown if self.wall_frozen => (t.wall_saving, th.neon[2]),
+            _ => (t.wall_help, th.dim),
+        };
+        let pick = pill("wall-pick", if file.is_some() { t.wall_change } else { t.wall_pick }, th);
+        let small = |s: &'static str| div().text_xs().text_color(rgba(th.dim)).child(s);
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(small(t.wall))
+            .children(name.map(|n| div().text_sm().truncate().child(n)))
+            .child(
+                div()
+                    .flex()
+                    .gap_2()
+                    .child(pick.on_click(cx.listener(|me, _, _, cx| me.pick_wallpaper(cx))))
+                    .when(file.is_some(), |s| {
+                        s.child(pill("wall-none", t.wall_none, th).on_click(cx.listener(|me, _, _, cx| {
+                            me.memory.wallpaper = None;
+                            me.remember();
+                            cx.notify();
+                        })))
+                    }),
+            )
+            .child(div().text_xs().text_color(rgba(note.1)).child(note.0))
+            .when(self.wall == Wall::Shown, |s| s.child(self.clearness(th, cx)))
     }
 
     pub fn set_startup(&mut self, on: bool) {

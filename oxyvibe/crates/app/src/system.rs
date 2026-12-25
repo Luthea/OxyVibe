@@ -1,4 +1,5 @@
 //! What the app asks Windows: output devices, language, administrator helper.
+use oxyvibe_core::presets::Language;
 use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Devices::FunctionDiscovery::{PKEY_DeviceInterface_FriendlyName, PKEY_Device_DeviceDesc};
 use windows::Win32::Foundation::{CloseHandle, ERROR_CANCELLED, PROPERTYKEY};
@@ -77,11 +78,11 @@ pub fn devices() -> Vec<Device> {
     list().unwrap_or_default()
 }
 
-/// Language of the app: the one of Windows, unless a developer asks.
-pub fn app_french() -> bool {
-    match std::env::var("OXYVIBE_LANG").as_deref() {
-        Ok("en") => false,
-        Ok("fr") => true,
+/// The language chosen, or else the one of Windows (or of a developer).
+pub fn is_french(chosen: Language) -> bool {
+    match (chosen, std::env::var("OXYVIBE_LANG").as_deref()) {
+        (Language::French, _) | (Language::Auto, Ok("fr")) => true,
+        (Language::English, _) | (Language::Auto, Ok("en")) => false,
         _ => french(),
     }
 }

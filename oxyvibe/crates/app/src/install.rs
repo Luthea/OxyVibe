@@ -2,11 +2,11 @@
 //! file: the installer is the app itself under another name.
 use crate::look::*;
 use crate::system::{self, Device, HelperResult};
-use crate::text::{self, Text};
+use crate::text;
 use crate::ui::{bright, icon, pill};
 use gpui::prelude::*;
 use gpui::*;
-use oxyvibe_core::presets::{data_dir, Memory, Style, EXTENSION};
+use oxyvibe_core::presets::{data_dir, Language, Memory, Style, EXTENSION};
 use oxyvibe_core::registry::{self, Root};
 use oxyvibe_setup::app::installed_exe;
 use std::path::PathBuf;
@@ -47,7 +47,7 @@ enum Step {
 }
 
 pub struct Installer {
-    t: &'static Text,
+    language: Language,
     task: Task,
     update: bool,
     step: Step,
@@ -79,7 +79,7 @@ impl Installer {
         let devices = devices.into_iter().map(|d| (d.clone(), if any { registry::is_active(&root, &d.guid) } else { d.default })).collect();
         let update = installed_exe().exists();
         Self {
-            t: if system::app_french() { &text::FR } else { &text::EN },
+            language: Memory::load(&data_dir()).language,
             task,
             update,
             step: Step::Ready,
@@ -136,6 +136,7 @@ impl Installer {
             system::set_startup_of(self.startup.then(installed_exe));
             let mut m = Memory::load(&data);
             m.asked_startup = true;
+            m.language = self.language;
             let _ = m.save(&data);
         } else {
             system::set_startup_of(None);
@@ -168,7 +169,8 @@ impl Render for Installer {
             _ => matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark),
         };
         let th = Theme::new(Style::Club, dark, None);
-        let t = self.t;
+        let french = system::is_french(self.language);
+        let t = text::of(french);
         let install = self.task == Task::Install;
         let finished = matches!(self.step, Step::Done | Step::Partly);
         let tick = |id: ElementId, on: bool, label: String, note: Option<String>| {
@@ -260,7 +262,23 @@ impl Render for Installer {
         let color = if install || finished { th.neon[1] } else { th.alert };
         let other = if finished { t.setup_close } else { t.cancel };
         let working = self.step == Step::Working;
-
+        let languages = div().flex_none().ml_8().p(px(3.)).rounded(px(th.pill)).bg(rgba(th.track)).flex().children(
+            [("lang-fr", "Français", Language::French, french), ("lang-en", "English", Language::English, !french)].map(|(id, label, language, on)| {
+                div()
+                    .id(id)
+                    .px_3()
+                    .py(px(2.))
+                    .rounded(px(th.pill))
+                    .text_xs()
+                    .cursor_pointer()
+                    .map(|s| if on { s.bg(rgba(th.neon[1])).text_color(rgba(ink(th.neon[1]))) } else { s.text_color(rgba(th.dim)) })
+                    .on_click(cx.listener(move |me, _, _, cx| {
+                        me.language = language;
+                        cx.notify();
+                    }))
+                    .child(label)
+            }),
+        );
         div()
             .size_full()
             .flex()
@@ -269,7 +287,14 @@ impl Render for Installer {
             .text_color(rgba(th.text))
             .bg(linear_gradient(160., linear_color_stop(rgba(th.tint), 0.), linear_color_stop(rgba(th.base), 0.7)))
             .child(
-                div().flex_none().h(px(40.)).flex().items_center().child(div().flex_1().h_full().window_control_area(WindowControlArea::Drag)).child(
+                div()
+                    .flex_none()
+                    .h(px(40.))
+                    .flex()
+                    .items_center()
+                    .when(self.task == Task::Install && !finished && !working, |s| s.child(languages))
+                    .child(div().flex_1().h_full().window_control_area(WindowControlArea::Drag))
+                    .child(
                     div()
                         .id("close")
                         .h_full()

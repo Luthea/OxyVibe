@@ -1,0 +1,225 @@
+============================================================
+  OXYVIBE : CONSIGNES D'UTILISATION
+============================================================
+
+  1. Installer
+  2. Premiers réglages
+  3. Le mode Avancé
+  4. Les préréglages
+  5. Mini-panneau et raccourcis
+  6. L'apparence
+  7. Batterie
+  8. Mettre à jour
+  9. Désinstaller
+ 10. En cas de problème
+ 11. Signaler un problème
+ 12. Fabriquer OxyVibe soi-même
+
+
+1. INSTALLER
+------------------------------------------------------------
+
+  1. Télécharge OxyVibe-Installer.exe, seulement depuis :
+     https://github.com/Luthea/OxyVibe/releases/latest
+
+  2. Ouvre le fichier. Si Windows affiche « Windows a
+     protégé votre ordinateur », clique sur « Informations
+     complémentaires », puis « Exécuter quand même ».
+     Ce message apparaît car OxyVibe n'est pas encore signé.
+
+  3. Coche les sorties audio à régler : casque, enceintes...
+
+  4. Clique sur « Installer » et accepte la demande de
+     Windows. Le son peut se couper quelques secondes.
+
+OxyVibe se trouve ensuite dans le menu Démarrer.
+
+
+2. PREMIERS RÉGLAGES
+------------------------------------------------------------
+
+  1. Lance une musique que tu connais bien.
+  2. Choisis un préréglage à gauche, par exemple « Rock ».
+  3. Ajuste Basses, Médiums et Aigus.
+  4. Maintiens « Écouter l'original » pour comparer.
+  5. Clique sur « Enregistrer » et donne un nom.
+
+  ATTENTION À TES OREILLES
+  Monte les réglages petit à petit, surtout au casque.
+  Baisse le volume de Windows avant un gros changement.
+
+  Conseils :
+  - Double-clic sur un réglage : retour à zéro.
+  - Molette de la souris : réglage fin.
+  - Baisser ce qui gêne donne souvent un meilleur résultat
+    que monter tout le reste.
+
+
+3. LE MODE AVANCÉ
+------------------------------------------------------------
+
+Clique sur « Avancé » en haut à droite. Tes réglages simples
+deviennent des bandes, sans changer le son.
+
+  Repères de fréquences :
+    30 à 80 Hz       basses profondes, grosse caisse
+    80 à 250 Hz      corps et chaleur
+    250 à 500 Hz     effet « boîte » s'il y en a trop
+    500 à 2000 Hz    voix et guitares
+    2 à 5 kHz        présence, mais vite agressif
+    5 à 8 kHz        « s » qui sifflent
+    8 à 16 kHz       brillance, cymbales
+
+  Avec l'affichage « Courbe » :
+  - Glisser un point     changer fréquence et niveau
+  - Double-clic          ajouter une bande
+  - Clic droit           retirer une bande
+  - Molette              largeur de la bande
+
+
+4. LES PRÉRÉGLAGES
+------------------------------------------------------------
+
+  Le bouton « ... » à côté d'un préréglage permet de le
+  dupliquer ou de l'exporter, et aussi de renommer ou de
+  supprimer les tiens.
+
+  Partager      « Exporter... » crée un petit fichier
+                .oxyvibe à envoyer à qui tu veux.
+
+  Recevoir      double-clique sur le fichier .oxyvibe,
+                ou glisse-le dans OxyVibe.
+
+  AutoEq        télécharge le fichier « ParametricEQ » de
+                ton casque, puis « Importer... ».
+
+Le son change tout de suite, mais rien n'est enregistré sans
+ton clic. OxyVibe te prévient avant de perdre un changement.
+
+
+5. MINI-PANNEAU ET RACCOURCIS
+------------------------------------------------------------
+
+  Fermer la fenêtre range OxyVibe dans les icônes cachées,
+  près de l'horloge.
+
+  - Clic sur l'icône         ouvre le mini-panneau
+  - Clic droit sur l'icône   menu, avec « Quitter »
+  - Haut du mini-panneau     glisse-le pour le déplacer
+  - Punaise                  le garde au premier plan
+
+  Les raccourcis clavier se choisissent dans les réglages
+  (roue dentée). Aucun n'est activé au départ.
+
+  Un jeu en plein écran exclusif peut cacher le
+  mini-panneau. Choisis « plein écran fenêtré » si possible.
+
+
+6. L'APPARENCE
+------------------------------------------------------------
+
+  La palette, en haut à droite, permet de changer le style,
+  les couleurs, le spectre et le halo.
+
+  « Animations réduites » ralentit les mouvements et évite
+  les flashs. Active cette option si tu y es sensible.
+
+  Avec le style Sobre, « Transparence : En direct » laisse
+  voir ton fond d'écran, même animé.
+
+
+7. BATTERIE
+------------------------------------------------------------
+
+  Sur batterie, le spectre ralentit et s'arrête quand tu
+  utilises une autre fenêtre. Le son ne change pas.
+
+  Pour économiser encore plus, ferme la fenêtre :
+  l'égaliseur continue sans elle.
+
+
+8. METTRE À JOUR
+------------------------------------------------------------
+
+  OxyVibe cherche une nouvelle version au lancement, puis
+  une fois par jour. Un clic sur « Installer » suffit.
+  Tes réglages et préréglages sont conservés.
+
+  Pour couper cette recherche : roue dentée, puis
+  « Chercher les mises à jour ».
+
+
+9. DÉSINSTALLER
+------------------------------------------------------------
+
+  Paramètres de Windows > Applications > Applications
+  installées > OxyVibe > Désinstaller.
+
+  Tes réglages audio d'origine sont remis en place. Tu peux
+  choisir de garder tes préréglages.
+
+
+10. EN CAS DE PROBLÈME
+------------------------------------------------------------
+
+  Je n'entends aucune différence
+    - Vérifie que le bouton en haut à droite indique
+      « Activé ».
+    - Vérifie que la bonne sortie est choisie à gauche.
+    - Si « Activer OxyVibe sur cette sortie » s'affiche,
+      clique dessus : une mise à jour de Windows ou du
+      pilote audio a pu retirer l'égaliseur.
+    - Certaines applications musicales utilisent un mode
+      exclusif : désactive-le dans leurs réglages.
+
+  Le son grésille ou sature
+    - Active « Anti-saturation » en bas à gauche.
+    - Baisse le préampli, puis le bass boost.
+    - Coupe les autres égaliseurs ou effets sonores.
+
+  Le son paraît moins fort
+    - C'est normal si tu montes beaucoup les basses : la
+      protection garde de la marge. Monte le volume de
+      Windows.
+
+  Plus aucun son
+    - Clique sur « Activé » pour couper OxyVibe.
+    - Si rien ne change, redémarre le PC.
+    - En dernier recours, désinstalle OxyVibe : tes réglages
+      d'origine reviennent.
+
+
+11. SIGNALER UN PROBLÈME
+------------------------------------------------------------
+
+  Ouvre une « issue » ici :
+  https://github.com/Luthea/OxyVibe/issues
+
+  Indique :
+  - la version d'OxyVibe (roue dentée, tout en bas) ;
+  - ta version de Windows ;
+  - ta sortie audio (casque filaire, Bluetooth, USB...) ;
+  - ce que tu as fait, et ce qui s'est passé.
+
+  N'envoie jamais de mot de passe ni d'information privée :
+  les messages sont publics.
+
+
+12. FABRIQUER OXYVIBE SOI-MÊME
+------------------------------------------------------------
+
+  Il faut Windows 11, Rust (https://rustup.rs) et les
+  « Build Tools » de Visual Studio avec le C++.
+
+  Dans le dossier oxyvibe :
+
+    Tests       cargo test -p oxyvibe-core -p oxyvibe-apo
+                cargo test -p oxyvibe-setup -p oxyvibe
+
+    Programme   .\release.ps1
+
+  Le résultat est dans oxyvibe\dist. La première fabrication
+  prend plusieurs minutes.
+
+  Les propositions de changements sont bienvenues. Lance
+  d'abord les tests, et explique ce que tu changes.

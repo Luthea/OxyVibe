@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr" data-style="club">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OxyVibe : l'égaliseur pour Windows</title>
+  <meta name="description" content="Règle les basses, les médiums et les aigus de tout ce que tu écoutes sur Windows 11. Gratuit, open source, en français et en anglais.">
+  <meta name="theme-color" content="#0b0716">
+  <meta property="og:title" content="OxyVibe : l'égaliseur pour Windows">
+  <meta property="og:description" content="Règle le son de tout ce que tu écoutes. Gratuit et open source.">
+  <meta property="og:image" content="https://luthea.github.io/OxyVibe/images/club.jpg">
+  <link rel="icon" href="images/oxyvibe.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenu" data-i="skip">Aller au contenu</a>
+
+  <header class="top">
+    <a class="brand" href="#debut"><img src="images/oxyvibe.png" alt="" width="28" height="28">OxyVibe</a>
+    <nav aria-label="Sections">
+      <a href="#decouvrir" data-i="navSee">Découvrir</a>
+      <a href="#tutos" data-i="navLearn">Tutoriels</a>
+      <a href="#installer" data-i="navInstall">Installer</a>
+      <a href="#questions" data-i="navAsk">Questions</a>
+    </nav>
+    <button type="button" class="lang" id="lang" aria-label="Switch to English">EN</button>
+    <a class="button small" href="https://github.com/Luthea/OxyVibe" data-i="github">Voir sur GitHub</a>
+  </header>
+
+  <main id="contenu">
+    <section class="hero" id="debut">
+      <div class="hero-text">
+        <h1 data-i="title">Règle le son de tout ce que tu écoutes.</h1>
+        <p class="lead" data-i="lead">OxyVibe est un égaliseur pour Windows : musique, jeux, films, appels. Essaie-le ici, puis installe-le en deux minutes.</p>
+        <div class="actions">
+          <a class="button main" id="download" href="https://github.com/Luthea/OxyVibe/releases/latest/download/OxyVibe-Installer.exe" data-i="download">Installer OxyVibe</a>
+          <a class="button" href="https://github.com/Luthea/OxyVibe" data-i="project">Voir le projet sur GitHub</a>
+        </div>
+        <p class="facts" data-i="facts">Windows 11, 11 Mo, gratuit, sans compte ni publicité.</p>
+      </div>
+
+      <div class="desk" id="essayer">
+        <div class="desk-top">
+          <button type="button" class="button main" id="play" aria-pressed="false" data-i="play">Lancer le son</button>
+          <button type="button" class="button" id="bypass" data-i="bypass">Maintenir : écouter l'original</button>
+          <div class="presets" role="group" aria-label="Préréglages" data-label="presets">
+            <button type="button" data-set="0,0,0" aria-pressed="true" data-i="pNeutral">Neutre</button>
+            <button type="button" data-set="8,-1,0" aria-pressed="false" data-i="pBass">Basses</button>
+            <button type="button" data-set="5,-2,6" aria-pressed="false" data-i="pElectro">Électro</button>
+            <button type="button" data-set="-8,6,1" aria-pressed="false" data-i="pVoice">Voix</button>
+          </div>
+        </div>
+        <canvas id="scope" aria-hidden="true"></canvas>
+        <div class="faders">
+          <label><span data-i="bass">Basses</span><output id="o0">0 dB</output><input type="range" id="f0" min="-12" max="12" step="0.5" value="0"></label>
+          <label><span data-i="mids">Médiums</span><output id="o1">0 dB</output><input type="range" id="f1" min="-12" max="12" step="0.5" value="0"></label>
+          <label><span data-i="treble">Aigus</span><output id="o2">0 dB</output><input type="range" id="f2" min="-12" max="12" step="0.5" value="0"></label>
+        </div>
+        <p class="note" data-i="deskNote">Cette démo imite le mode Simple dans ton navigateur. La boucle est créée par la page. Commence avec un volume modéré.</p>
+      </div>
+    </section>
+
+    <section id="decouvrir">
+      <h2 data-i="seeTitle">Trois styles, le même égaliseur</h2>
+      <p class="intro" data-i="seeIntro">Choisis un style : la page change avec lui, comme l'application.</p>
+      <div class="styles" role="group" aria-label="Style" data-label="styles">
+        <button type="button" data-look="club" aria-pressed="true" data-i="sClub">Boîte de nuit</button>
+        <button type="button" data-look="sober" aria-pressed="false" data-i="sSober">Sobre</button>
+        <button type="button" data-look="studio" aria-pressed="false" data-i="sStudio">Studio</button>
+      </div>
+      <figure class="shot">
+        <img id="shot" src="images/club.jpg" width="1620" height="996" alt="Fenêtre d'OxyVibe dans le style Boîte de nuit" data-alt="shotAlt">
+      </figure>
+
+      <dl class="features">
+        <div><dt data-i="f1t">Simple ou précis</dt><dd data-i="f1">Trois réglages pour aller vite, ou jusqu'à 20 bandes avec 5 types de filtres.</dd></div>
+        <div><dt data-i="f2t">Préréglages à partager</dt><dd data-i="f2">11 sont fournis. Crée les tiens et envoie-les dans un petit fichier.</dd></div>
+        <div><dt data-i="f3t">Prêt pour ton casque</dt><dd data-i="f3">Importe les corrections AutoEq, faites pour des milliers de modèles.</dd></div>
+        <div><dt data-i="f4t">Toujours actif</dt><dd data-i="f4">L'égaliseur continue quand la fenêtre est fermée, sans rien afficher.</dd></div>
+        <div><dt data-i="f5t">Doux avec la batterie</dt><dd data-i="f5">Sur batterie, l'animation ralentit et s'arrête quand tu fais autre chose.</dd></div>
+        <div><dt data-i="f6t">Rien ne sort de ton PC</dt><dd data-i="f6">Pas de compte, pas de statistiques. Internet sert seulement aux mises à jour.</dd></div>
+      </dl>
+
+      <div class="mini">
+        <img src="images/mini.jpg" width="495" height="660" loading="lazy" alt="Le mini-panneau d'OxyVibe" data-alt="miniAlt">
+        <div>
+          <h3 data-i="miniTitle">Un mini-panneau pour jouer tranquille</h3>
+          <p data-i="miniText">Ouvre-le depuis l'icône près de l'horloge. Déplace-le où il ne gêne pas, et épingle-le au-dessus de ta partie.</p>
+          <p data-i="miniKeys">Tu préfères le clavier ? Choisis des raccourcis pour couper l'égaliseur ou changer de préréglage, où que tu sois.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tutos">
+      <h2 data-i="learnTitle">Petits tutoriels</h2>
+      <p class="intro" data-i="learnIntro">Cinq minutes suffisent pour chacun. Lance une musique que tu connais bien avant de commencer.</p>
+      <div class="lessons">
+        <details name="tuto" open>
+          <summary data-i="t1">Faire son premier réglage</summary>
+          <ol>
+            <li data-i="t1a">Choisis à gauche un préréglage proche de ce que tu écoutes, par exemple « Rock ».</li>
+            <li data-i="t1b">Bouge un seul réglage à la fois, de 2 ou 3 dB.</li>
+            <li data-i="t1c">Maintiens « Écouter l'original » pour comparer.</li>
+            <li data-i="t1d">Clique sur « Enregistrer » et donne un nom.</li>
+          </ol>
+          <p class="tip" data-i="t1e">Un double-clic remet un réglage à zéro.</p>
+        </details>
+        <details name="tuto">
+          <summary data-i="t2">Avoir plus de basses sans saturer</summary>
+          <ol>
+            <li data-i="t2a">Monte « Basses » vers +5 dB.</li>
+            <li data-i="t2b">Ajoute un peu de « Bass boost » pour les notes les plus graves.</li>
+            <li data-i="t2c">Laisse « Anti-saturation » activé.</li>
+            <li data-i="t2d">Si le son devient flou, passe en mode Avancé et baisse un peu la zone 250 Hz.</li>
+          </ol>
+          <p class="tip" data-i="t2e">Les petits haut-parleurs reproduisent mal les notes très graves : au casque, la différence est bien plus nette.</p>
+        </details>
+        <details name="tuto">
+          <summary data-i="t3">Adoucir une voix trop agressive</summary>
+          <ol>
+            <li data-i="t3a">Clique sur « Avancé », puis sur « Courbe ».</li>
+            <li data-i="t3b">Double-clique sur la courbe, vers 3 ou 4 kHz, pour ajouter un point.</li>
+            <li data-i="t3c">Descends ce point de 3 dB environ.</li>
+            <li data-i="t3d">Déplace-le lentement de gauche à droite, et garde l'endroit le plus agréable.</li>
+          </ol>
+          <p class="tip" data-i="t3e">Si les « s » sifflent, cherche plutôt entre 5 et 8 kHz.</p>
+        </details>
+        <details name="tuto">
+          <summary data-i="t4">Corriger le son de son casque avec AutoEq</summary>
+          <ol>
+            <li data-i="t4a">Cherche ton modèle de casque dans le projet AutoEq.</li>
+            <li data-i="t4b">Télécharge son fichier « ParametricEQ ».</li>
+            <li data-i="t4c">Dans OxyVibe, clique sur « Importer… » et choisis ce fichier.</li>
+            <li data-i="t4d">Garde cette base, puis ajoute tes goûts par-dessus en mode Simple.</li>
+          </ol>
+          <p class="tip"><a href="https://github.com/jaakkopasanen/AutoEq" data-i="t4e">Ouvrir le projet AutoEq</a></p>
+        </details>
+        <details name="tuto">
+          <summary data-i="t5">Partager un préréglage</summary>
+          <ol>
+            <li data-i="t5a">Clique sur « … » à côté de ton préréglage, puis sur « Exporter… ».</li>
+            <li data-i="t5b">Envoie le fichier .oxyvibe à qui tu veux.</li>
+            <li data-i="t5c">La personne double-clique dessus : le préréglage s'ajoute à sa liste.</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <section id="installer">
+      <h2 data-i="installTitle">Installer en trois étapes</h2>
+      <ol class="steps">
+        <li><h3 data-i="i1t">Télécharge le fichier</h3><p data-i="i1">Un seul fichier de 11 Mo, publié sur la page GitHub du projet.</p></li>
+        <li><h3 data-i="i2t">Ouvre-le</h3><p data-i="i2">Windows peut afficher un avertissement, car OxyVibe n'est pas encore signé. Clique sur « Informations complémentaires », puis « Exécuter quand même ».</p></li>
+        <li><h3 data-i="i3t">Choisis tes sorties</h3><p data-i="i3">Coche ton casque ou tes enceintes, clique sur « Installer » et accepte la demande de Windows.</p></li>
+      </ol>
+      <div class="actions">
+        <a class="button main" href="https://github.com/Luthea/OxyVibe/releases/latest/download/OxyVibe-Installer.exe" data-i="download">Installer OxyVibe</a>
+        <a class="button" href="https://github.com/Luthea/OxyVibe" data-i="project">Voir le projet sur GitHub</a>
+      </div>
+    </section>
+
+    <section id="questions">
+      <h2 data-i="askTitle">Questions fréquentes</h2>
+      <div class="lessons">
+        <details><summary data-i="q1">Pourquoi Windows affiche-t-il un avertissement ?</summary><p data-i="a1">Une signature numérique est payante, et OxyVibe est gratuit. Le code est public : tout le monde peut vérifier ce que fait le programme, ou le fabriquer soi-même.</p></details>
+        <details><summary data-i="q2">Est-ce que je peux revenir en arrière ?</summary><p data-i="a2">Oui. Désinstalle OxyVibe depuis les paramètres de Windows : tes réglages audio d'origine sont remis en place.</p></details>
+        <details><summary data-i="q3">Est-ce que ça marche avec les jeux ?</summary><p data-i="a3">Oui, comme avec tout ce qui passe par le son de Windows. Les programmes qui utilisent ASIO ou le mode exclusif ne sont pas concernés.</p></details>
+        <details><summary data-i="q4">Et le Bluetooth ?</summary><p data-i="a4">OxyVibe a été testé avec une sortie Realtek filaire. Le Bluetooth et le HDMI ne sont pas encore testés : ton retour sur GitHub est le bienvenu.</p></details>
+        <details><summary data-i="q5">Et Windows 10 ?</summary><p data-i="a5">C'est prévu pour la version 22H2, mais cela n'a pas encore été testé.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p data-i="foot">OxyVibe est un logiciel libre sous licence GPL-3.0, fourni sans garantie.</p>
+    <p><a href="https://github.com/Luthea/OxyVibe" data-i="code">Code source</a> <a href="https://github.com/Luthea/OxyVibe/releases" data-i="versions">Versions</a> <a href="https://github.com/Luthea/OxyVibe/issues" data-i="report">Signaler un problème</a></p>
+  </footer>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <h2 id="help-title" data-i="helpTitle">Le téléchargement commence</h2>
+    <ol>
+      <li data-i="h1">Ouvre OxyVibe-Installer.exe dans tes téléchargements.</li>
+      <li data-i="h2">Si Windows affiche un avertissement : « Informations complémentaires », puis « Exécuter quand même ».</li>
+      <li data-i="h3">Choisis tes sorties audio, puis clique sur « Installer ».</li>
+    </ol>
+    <form method="dialog"><button class="button main" data-i="ok">C'est noté</button></form>
+  </dialog>
+</body>
+</html>

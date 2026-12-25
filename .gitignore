@@ -1,0 +1,10 @@
+# Built files and local trials
+target/
+dist/
+*.exe
+OxyVibe-essai/
+engine-test/
+apercu-oxyvibe.png
+
+# Private notes
+CAHIER-DES-CHARGES.md

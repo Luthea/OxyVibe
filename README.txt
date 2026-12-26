@@ -1,120 +1,115 @@
 ============================================================
   OXYVIBE
-  L'égaliseur pour Windows, coloré, rapide et gratuit
+  The colorful, fast, and free equalizer for Windows
 ============================================================
 
-OxyVibe règle le son de ton PC : basses, médiums, aigus, et
-bien plus si tu veux aller loin. Il agit sur tout ce que tu
-écoutes : musique, jeux, films, appels.
+OxyVibe adjusts your PC's sound: bass, mids, treble, and
+much more if you want to go the extra mile. It works with everything you
+listen to: music, games, movies, and calls.
 
   Version           0.10.0
-  Système           Windows 11 (64 bits)
-                    Windows 10 22H2 : prévu, pas encore testé
-  Langues           français et anglais
-  Prix              gratuit
-  Licence           GPL-3.0 (logiciel libre)
-  Site              https://luthea.github.io/OxyVibe
-  Code source       https://github.com/Luthea/OxyVibe
+  System           Windows 11 (64-bit)
+                    Windows 10 22H2: planned, not yet tested
+  Languages           French and English
+  Price              free
+  License           GPL-3.0 (free software)
+  Website              https://luthea.github.io/OxyVibe
+  Source code       https://github.com/Luthea/OxyVibe
 
 
-CE QUE FAIT OXYVIBE
-------------------------------------------------------------
+WHAT OXYVIBE DOES
+----------------------------------------------- -------------
 
-  LE SON
-  - Mode Simple : trois réglages, basses, médiums et aigus.
-  - Mode Avancé : jusqu'à 20 bandes, 5 types de filtres,
-    de -24 à +24 dB.
-  - Bass boost, préampli et balance gauche / droite.
-  - Protection contre la saturation.
-  - Bouton « Écouter l'original » pour comparer.
+  SOUND
+  - Simple Mode: three settings—bass, midrange, and treble.
+  - Advanced Mode: up to 20 bands, 5 filter types,
+    from -24 to +24 dB.
+  - Bass boost, preamp, and left/right balance.
+  - Overdrive protection.
+  - “Listen to Original” button for comparison.
 
-  LES PRÉRÉGLAGES
-  - 11 préréglages fournis : Électro, Hip-hop, Rock, Films,
-    Jeux, Voix et podcasts...
-  - Crée les tiens, partage-les dans un petit fichier.
-  - Garde tes favoris en haut de la liste.
-  - Importe les corrections de casque AutoEq.
+  PRESETS
+  - 11 presets included: Electro, Hip-hop, Rock, Movies,
+    Games, Voice, and Podcasts...
+  - Create your own and share them as a file.
+  - Keep your favorites at the top of the list.
+  - Import AutoEq headphone equalization settings.
 
-  L'APPARENCE
-  - Trois styles : Boîte de nuit, Sobre et Studio.
-  - Thème clair ou sombre, couleur au choix.
-  - Ton propre fond d'écran : image, GIF ou vidéo.
-  - Spectre en direct : barres ou vague, avec halo.
-  - Curseurs, boutons rotatifs ou courbe à déplacer.
-
-  AU QUOTIDIEN
-  - Mini-panneau depuis l'icône près de l'horloge.
-  - Raccourcis clavier utilisables partout.
-  - Économie d'énergie automatique sur batterie.
-  - L'égaliseur fonctionne même quand OxyVibe est fermé.
+  APPEARANCE
+  - Three styles: Nightclub, Minimal, and Studio.
+  - Light or dark theme; choose your color.
+  - Your own wallpaper: image, GIF, or video.
+  - Spectrum display
+ - Mini-panel accessible from the icon next to the clock.
+  - Keyboard shortcuts that work everywhere.
+  - Automatic power saving when running on battery.
+  - The equalizer works even when OxyVibe is closed.
 
 
-INSTALLER
-------------------------------------------------------------
+INSTALL
+------------------ ------------------------------------------
 
-  1. Télécharge OxyVibe-Installer.exe :
+  1. Download OxyVibe-Installer.exe:
      https://github.com/Luthea/OxyVibe/releases/latest
 
-  2. Lance-le, choisis ta langue et tes sorties audio.
+  2. Run it, select your language and audio outputs.
 
-  3. Accepte la demande de Windows.
+  3. Accept the Windows prompt.
 
-Le guide complet se trouve dans CONSIGNES.txt.
+The complete guide can be found in INSTRUCTIONS.txt.
 
 
-BON À SAVOIR
+GOOD TO KNOW
+--------------------------------------------- ---------------
+
+  - Windows displays “Unknown Publisher”: OxyVibe is not
+    signed yet, as a digital signature requires a fee.
+
+  - Audio sent in ASIO or exclusive WASAPI mode does not
+    pass through the equalizer.
+
+  - Bluetooth, HDMI, and protected content have not
+    yet been tested.
+
+
+PRIVACY
 ------------------------------------------------------------
 
-  - Windows affiche « Éditeur inconnu » : OxyVibe n'est pas
-    encore signé, car une signature est payante.
-
-  - Le son envoyé en mode ASIO ou WASAPI exclusif ne passe
-    pas par l'égaliseur.
-
-  - Le Bluetooth, le HDMI et les contenus protégés n'ont pas
-    encore été testés.
+  - No accounts, no statistics, no ads.
+  - Audio is used only for the equalizer and the spectrum:
+    it is neither recorded nor transmitted.
+  - The internet is used solely to check for updates on
+    GitHub. This check can be disabled in the settings.
 
 
-VIE PRIVÉE
-------------------------------------------------------------
+UNDER THE HOOD
+-------------------------------- ----------------------------
 
-  - Aucun compte, aucune statistique, aucune publicité.
-  - Le son sert seulement à l'égaliseur et au spectre :
-    il n'est ni enregistré ni envoyé.
-  - Internet sert uniquement à chercher les mises à jour sur
-    GitHub. Cette recherche se coupe dans les réglages.
+OxyVibe is written in Rust. The interface uses GPUI, the
+graphics library from the Zed editor.
 
-
-SOUS LE CAPOT
-------------------------------------------------------------
-
-OxyVibe est écrit en Rust. L'interface utilise GPUI, la
-bibliothèque graphique de l'éditeur Zed.
-
-  oxyvibe/crates/core     calculs du son, préréglages
-  oxyvibe/crates/apo      moteur chargé par Windows Audio
+  oxyvibe/crates/core     sound calculations, presets
+  oxyvibe/crates/apo      engine loaded by Windows Audio
   oxyvibe/crates/app      interface
-  oxyvibe/crates/setup    installation et désinstallation
-  oxyvibe/vendor          copies modifiées de deux parties de GPUI
-                          (licence Apache-2.0)
-  docs                    site web
-
-Pour fabriquer le programme, voir la fin de CONSIGNES.txt.
+  oxyvibe/crates/setup    installation and uninstallation
+  oxyvibe/vendor          modified copies of two parts of GPUI
+                          (Apache-2.0 license)
+  docs                    website
 
 
-LICENCE
+LICENSE
+-------------------------------------------------------------
+
+OxyVibe is free software, distributed under the terms of
+the GNU General Public License, version 3. You may
+use, study, modify, and redistribute it. It is
+provided “as is.” Full text in the LICENSE file.
+
 ------------------------------------------------------------
+
+EN FRANCAIS
 
 OxyVibe est un logiciel libre, distribué selon les termes de
-la licence publique générale GNU, version 3. Tu peux
-l'utiliser, l'étudier, le modifier et le partager. Il est
+la licence publique générale GNU, version 3. vous pouvez
+l'utiliser, l'étudier, le modifier et le repartager. Il est
 fourni sans garantie. Texte complet dans le fichier LICENSE.
-
-
-------------------------------------------------------------
-IN ENGLISH
-
-OxyVibe is a free and open source equalizer for Windows 11.
-It shapes everything you hear: music, games, movies and
-calls. The app is available in French and English, and the
-website has an English version: https://luthea.github.io/OxyVibe

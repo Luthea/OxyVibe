@@ -1,0 +1,56 @@
+============================================================
+  OXYVIBE: USER GUIDE
+============================================================
+
+  1. Install
+  2. Initial Setup
+  3. Advanced Mode
+  4. Presets
+  5. Mini-Panel / Shortcuts
+  6. Appearance
+  7. Battery
+  8. Update
+  9. Uninstall
+ 10. Troubleshooting
+ 11. Report a Problem
+
+
+1. INSTALL
+------------------------------------------------------------
+
+  1. Download “OxyVibe-Installer.exe” from:
+     https://github.com/Luthea/OxyVibe/releases/latest
+
+  2. Open the file. If Windows displays “Windows has
+     protected your computer,” click “More info,”
+     then “Run anyway.”
+
+  3. Select your language at the top: French or English.
+     Check the audio outputs you want to configure
+
+  4. Click “Install” and accept the prompt from
+     Windows. The sound may cut out for a few seconds.
+
+OxyVibe will then appear in the Start menu.
+
+
+2. INITIAL SETTINGS
+------------------------------------------------------------
+
+  1. Play some music (Spotify, Deezer, YouTube, etc.)
+  2. Select a preset on the left.
+  3. Adjust the bass, mids, and treble.
+  4. Keep “Listen to Original” selected to compare.
+  5. Click “Save” and enter a name.
+
+
+  Tips:
+  - Double-click a setting to reset it to zero.
+  - Use the mouse wheel for fine-tuning.
+  - Lowering the settings that are bothering you often yields better results
+    than boosting everything else.
+
+
+3
+
+Translated with DeepL.com (free version)

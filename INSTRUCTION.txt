@@ -51,6 +51,175 @@ OxyVibe will then appear in the Start menu.
     than boosting everything else.
 
 
-3
+3. ADVANCED MODE
+------------------------------------------------------------
 
-Translated with DeepL.com (free version)
+Click “Advanced” in the upper-right corner. Your basic settings
+become frequency bands, without changing the sound.
+
+  Frequency ranges:
+    30 to 80 Hz       bass, kick drum
+    80 to 250 Hz
+    250 to 500 Hz
+    500 to 2000 Hz    vocals and guitars
+    2 to 5 kHz
+    5 to 8 kHz
+    8 to 16 kHz       brightness, cymbals
+
+  Using the “Curve” view:
+  - Drag a point     change frequency and level
+  - Double-click          add a band
+  - Right-click           remove a band
+  - Scroll wheel              band width
+
+4. PRESETS
+------------------------------------------------------------
+
+  The “...” button next to a preset lets you
+  duplicate or export it, as well as rename or
+  delete existing ones.
+
+  Favorites       “Add to Favorites” keeps the preset at
+                the top of the list, marked with a star.
+
+  Share      “Export...” creates an
+                .oxyvibe file that can be saved or shared.
+
+  Import      Double-click the .oxyvibe file,
+                or drag and drop it into OxyVibe.
+
+  AutoEq        Download the “ParametricEQ” file for
+                your headphones, then select “Import...”.
+
+The sound changes immediately, but nothing is saved automatically.
+OxyVibe will warn you before any changes are lost.
+
+
+5. MINI-PANEL AND SHORTCUTS
+------------------------------------------------------------
+
+  Closing the window hides OxyVibe among the hidden icons,
+  next to the clock.
+
+  - Clicking the icon         opens the mini-panel
+  - Right-clicking the icon   opens the menu, “Exit”
+  - Top of the mini-panel     drag it to move it
+  - Pin                      keeps it in the foreground
+
+  Keyboard shortcuts can be configured in the settings
+  (gear icon). None are enabled by default.
+
+  An exclusive full-screen game may hide the
+  mini-panel. Select “full-screen windowed” if possible.
+
+
+6. APPEARANCE
+----------------- -------------------------------------------
+
+  The color palette in the upper right lets you change the style,
+  colors, spectrum, and halo.
+
+  “Reduced Animations” slows down movements and prevents
+  flickering. Enable this option if you’re sensitive to it.
+
+  With the “Simple” style, “Transparency: Live” lets
+  you see the wallpaper, even if it’s animated.
+
+  SET YOUR OWN BACKGROUND
+  1. Open Settings (gear icon).
+  2. Under “OxyVibe Wallpaper,” click “Choose
+     a file...”.
+  3. Select an image, GIF, or video.
+  4. Adjust “Background Visibility” so the text is easy to read.
+
+  - The file is not copied: if it is moved or
+    deleted, the background will disappear.
+  - The video’s audio is never played.
+  - If a video is rejected, convert it to MP4 (H.264).
+
+  You can also change the language in Settings.
+
+
+7. BATTERY
+------------------------------------------------------------
+
+  When running on battery power, the animated background freezes. The spectrum slows down,
+  then stops when another window is open. The sound
+  remains unchanged.
+
+  To keep the animation running: click the gear icon, select “Power
+  Saving,” then “Never.”
+
+  To save even more power, close the window:
+  the equalizer will continue running without it.
+
+
+8. UPDATE
+------------------------------------------------------------
+
+  OxyVibe checks for a new version on launch, then
+  once a day. Just click “Install.”
+  Your settings and presets are preserved.
+
+  To disable this check: click the gear icon, then
+  “Check for Updates.”
+
+
+9. UNINSTALL
+----------------------------------------------- -------------
+
+  Windows Settings > Apps > Installed Apps
+  > OxyVibe > Uninstall.
+
+  Your original audio settings will be restored. You can
+  choose to keep your presets.
+
+
+10. IF YOU ENCOUNTER A PROBLEM
+------------------------------------------------------------
+
+  You don't hear any difference
+    - Check that the button in the top right corner says
+      “On.”
+    - Check that the correct output is selected on the left.
+    - If “Enable OxyVibe on this output” appears,
+      click it: a Windows update or an
+      audio driver update may have disabled the equalizer.
+    - Some music apps use an
+      exclusive mode: disable it in their settings.
+
+  The sound is crackling or distorted
+    - Enable “Anti-clipping” in the bottom-left corner.
+    - Turn down the preamp, then the bass boost.
+    - Turn off other equalizers or sound effects.
+
+  The sound seems quieter
+    - This is normal if you turn the bass up very high: the
+      protection feature leaves some headroom. Turn up the volume in
+      Windows.
+
+  No sound at all
+    - Click “Enabled” to turn off OxyVibe.
+    - If nothing changes, restart your PC.
+    - As a last resort, uninstall OxyVibe: your
+      original settings will be restored.
+
+
+11. REPORT A PROBLEM
+------------------------------------------------------------
+
+  Open a “ticket” here:
+  https://github.com/Luthea/OxyVibe/issues
+
+  Please include:
+  - the OxyVibe version (gear icon, at the very bottom);
+  - your version of Windows;
+  - your audio output (wired headphones, Bluetooth, USB, etc.);
+  - what you did (in as much detail as possible), and what happened.
+
+  Never send passwords or private information:
+  messages are public.
+
+
+
+  Suggestions for changes are welcome.
